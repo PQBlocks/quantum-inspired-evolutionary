@@ -77,6 +77,45 @@ Best Energy: -4.000000
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart TD
+    IN["Ising Inputs (h, J, num_generations, population_size, theta_0, seed)"] --> API["qiea_api.solve_ising (validate N > 0, finite, symmetric, zero diag, theta_0 <= pi/2)"]
+    API --> POP["Auto-derive population_size = max(10, min(100, 2*N)) if None"]
+    POP --> INIT["qiea_kernel._qiea_kernel (init alpha=beta=1/sqrt(2) amplitudes)"]
+    INIT --> OBS["Observe binary population x_pop from |beta|^2"]
+    OBS --> FIT["_compute_spin_energy_numba (s = 2*x - 1, fitness = -E, update global_best_x)"]
+    FIT --> ROT["get_rotation_sign_numba + 2x2 rotation U(s_sign * theta_0) on (alpha, beta)"]
+    ROT -->|"next generation"| OBS
+    FIT -->|"final generation"| OUT["Map global_best_x to spins in {-1, +1} + best_energy"]
+    REF["qiea_reference._qiea_reference (pure NumPy reference)"] -.->|"reference parity"| INIT
+```
+
+```mermaid
+sequenceDiagram
+    participant Caller as "Python Caller"
+    participant API as "qiea_api.solve_ising"
+    participant Kernel as "qiea_kernel._qiea_kernel"
+    participant Gate as "get_rotation_sign_numba"
+
+    Caller->>API: solve_ising(h, J, num_generations, population_size, theta_0, seed)
+    API->>API: validate h, J, theta_0 & derive population_size
+    API->>Kernel: _qiea_kernel(h, J, num_generations, population_size, theta_0, seed)
+    Kernel->>Kernel: initialize alphas and betas to 1/sqrt(2)
+    loop gen in range(num_generations)
+        Kernel->>Kernel: sample binary x_pop from |betas|^2
+        Kernel->>Kernel: _compute_spin_energy_numba & update global_best_x
+        Kernel->>Gate: get_rotation_sign_numba(x_pop[i,j], global_best_x[j], f_ge_fb, alpha, beta)
+        Gate-->>Kernel: rotation sign s_sign (-1, 0, +1)
+        Kernel->>Kernel: rotate (alpha, beta) by d_theta = s_sign * theta_0
+    end
+    Kernel-->>API: best_s, best_energy
+    API-->>Caller: best_s, best_energy
+```
+
+---
+
 ## Documentation
 
 - [BENCHMARKS.md](BENCHMARKS.md) — Empirical performance comparisons, TTS evaluations, and winning/losing cases
