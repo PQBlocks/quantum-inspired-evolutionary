@@ -1,7 +1,7 @@
 # pqblocks-qiea
 
 [![PyPI version](https://img.shields.io/pypi/v/pqblocks-qiea.svg)](https://pypi.org/project/pqblocks-qiea/)
-[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/qiea/)
+[![Docs](https://img.shields.io/badge/docs-docs.pqblocks.org-059669.svg)](https://docs.pqblocks.org/packages/qiea/)
 
 > Quantum-Inspired Evolutionary Algorithm (QIEA) with Q-bit representations and quantum rotation gates for Ising and QUBO optimization problems.
 
@@ -38,7 +38,7 @@ Evolution is driven by **quantum rotation gates** $U(\Delta \theta)$, which rota
 pip install pqblocks-qiea
 ```
 
-Package & documentation: [PyPI (`pqblocks-qiea`)](https://pypi.org/project/pqblocks-qiea/) · [PQBlocks Docs](https://pqblocks.github.io/packages/qiea/)
+Package & documentation: [PyPI (`pqblocks-qiea`)](https://pypi.org/project/pqblocks-qiea/) · [PQBlocks Docs](https://docs.pqblocks.org/packages/qiea/)
 
 ---
 
